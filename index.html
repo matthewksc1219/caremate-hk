@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>護老伴 CareMate HK — 長者照顧者平台</title>
+<meta name="description" content="藥物庫存提醒、覆診陪診清單、社區資源、緊急聯絡卡。資料只存本機，零上傳、無廣告。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<meta name="theme-color" content="#0b5d54">
+<style>
+:root{--scale:1;--bg:#fdf6e9;--card:#fffdf7;--ink:#1d2b28;--muted:#5a6b66;--teal:#0b5d54;--teal2:#0e7a6d;--orange:#d96c2c;--red:#b3261e;--line:#e3d9c4;--warnbg:#fff1de;--okbg:#e6f4ec}
+*{box-sizing:border-box}
+html{font-size:calc(19px * var(--scale))}
+body{margin:0;font-family:"PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+body.contrast{--bg:#000;--card:#111;--ink:#fff;--muted:#e8e8e8;--teal:#00c2a8;--teal2:#00c2a8;--orange:#ffb26b;--red:#ff8a80;--line:#666;--warnbg:#332200;--okbg:#003322}
+body.reduce-motion *{transition:none!important;animation:none!important}
+.wrap{max-width:980px;margin:0 auto;padding:20px 18px 60px}
+header.hero{background:var(--teal);color:#fff;border-radius:24px;padding:28px 26px;margin-bottom:18px}
+body.contrast header.hero{background:#00332c;border:2px solid var(--teal)}
+.hero h1{margin:0 0 6px;font-size:1.9rem;line-height:1.25}
+.hero p{margin:0;opacity:.95}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+button,.btn{font:inherit;cursor:pointer;border:2px solid var(--teal);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 18px;min-height:52px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+button:hover,.btn:hover{border-color:var(--orange)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid var(--orange);outline-offset:2px}
+button.primary{background:var(--teal);color:#fff}
+button.accent{background:var(--orange);border-color:var(--orange);color:#fff}
+button.danger{border-color:var(--red);color:var(--red)}
+button[aria-pressed="true"]{background:var(--teal);color:#fff}
+nav.tabs{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 20px}
+nav.tabs button{flex:1 1 140px;font-size:1.05rem;font-weight:700;padding:16px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;margin:0 0 18px}
+.card h2{margin:0 0 14px;font-size:1.45rem}
+.card h3{margin:18px 0 10px}
+.muted{color:var(--muted)}
+.big{font-size:1.35rem}
+.warn{background:var(--warnbg);border:2px solid var(--orange);border-radius:16px;padding:16px 18px;margin:12px 0}
+.ok{background:var(--okbg);border-radius:16px;padding:16px 18px;margin:12px 0}
+.med{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0;background:var(--card)}
+.med .info{flex:1 1 240px}
+.med .name{font-size:1.4rem;font-weight:800}
+button.takenBtn{min-width:170px;min-height:72px;font-size:1.3rem;font-weight:800;border-radius:18px}
+button.takenBtn[aria-pressed="true"]{background:var(--teal2);color:#fff}
+a.call{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:2px solid var(--teal);border-radius:18px;padding:20px;margin:12px 0;color:var(--ink);text-decoration:none;font-size:1.3rem;font-weight:700}
+a.call .num{color:var(--teal);font-size:1.5rem;white-space:nowrap}
+body.contrast a.call .num{color:var(--orange)}
+a.emg{border-color:var(--red);background:var(--warnbg)}
+form.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+label{display:block;font-weight:700;margin-bottom:6px}
+input,select,textarea{font:inherit;width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+textarea{min-height:76px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>*{flex:0 1 auto}
+ul.check{list-style:none;padding:0;margin:10px 0}
+ul.check li{display:flex;gap:12px;align-items:flex-start;padding:12px 6px;border-bottom:1px solid var(--line)}
+ul.check input[type=checkbox]{width:34px;height:34px;flex:0 0 auto;margin-top:2px}
+ul.check .txt{flex:1}
+ul.check .done .txt{text-decoration:line-through;color:var(--muted)}
+.badge{display:inline-block;border-radius:999px;padding:3px 12px;font-size:.9rem;font-weight:700;background:var(--warnbg);border:1px solid var(--orange)}
+.badge.red{background:#fdecea;border-color:var(--red);color:var(--red)}
+body.contrast .badge.red{background:#330000;color:#ff8a80}
+footer{margin-top:26px;color:var(--muted);font-size:.95rem}
+#printArea{display:none}
+@media(max-width:560px){.wrap{padding:14px 12px 48px}.hero h1{font-size:1.55rem}button.takenBtn{width:100%}a.call{flex-direction:column;align-items:flex-start}}
+@media print{
+ body{background:#fff;color:#000}
+ .wrap{display:none}
+ #printArea{display:block;font-family:"PingFang HK","Microsoft JhengHei",sans-serif;color:#000;padding:10mm}
+ #printArea h1{font-size:34pt;margin:0 0 6mm}
+ #printArea .pbig{font-size:22pt;line-height:1.5}
+ #printArea .wallet{border:3px solid #000;border-radius:6mm;padding:6mm;width:86mm;min-height:54mm}
+ #printArea .wallet h1{font-size:20pt}
+ #printArea .wallet .pbig{font-size:14pt}
+ #printArea li{font-size:16pt;margin:3mm 0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<h1 id="appTitle">護老伴 CareMate HK</h1>
+<p id="appTagline"></p>
+</header>
+<div class="controls" role="group" aria-label="settings">
+<span id="langGroup"></span>
+<button type="button" id="modeBtn"></button>
+<span id="fontGroup"></span>
+<button type="button" id="contrastBtn"></button>
+<button type="button" id="motionBtn"></button>
+</div>
+<div class="controls"><label id="elderLabel" for="elderSel"></label><select id="elderSel" style="max-width:360px"></select></div>
+<nav class="tabs" id="tabs" aria-label="main"></nav>
+<main id="view" aria-live="polite"></main>
+<footer><p id="disclaimer"></p><p id="privacy"></p><p>v1.0.0 · CareMateHK · <span id="offlineNote"></span></p></footer>
+</div>
+<div id="printArea" aria-hidden="true"></div>
+<script id="app">
+'use strict';
+/* ================= Pure logic (testable) ================= */
+const STORE_KEY='careMateHK.v1';
+function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function pad(n){return String(n).padStart(2,'0');}
+function dateKey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function parseDateKey(k){const p=String(k).split('-').map(Number);return new Date(p[0],(p[1]||1)-1,p[2]||1);}
+function addDays(d,n){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+function daysUntil(dateStr,now){return Math.round((parseDateKey(dateStr)-parseDateKey(dateKey(now)))/86400000);}
+const DISTRICTS=['中西區','灣仔區','東區','南區','油尖旺區','深水埗區','九龍城區','黃大仙區','觀塘區','荃灣區','屯門區','元朗區','北區','大埔區','西貢區','沙田區','葵青區','離島區'];
+const CHECKLIST_TPL={
+ 'zh-HK':{before:['身份證／長者咭','覆診紙／預約證明','藥袋或藥物清單（連而家食緊嘅藥）','轉介信、檢查報告（如有）','想問醫生嘅問題清單','交通安排同陪診人聯絡','水、紙巾、少量現金／八達通'],
+  during:['講低最近身體變化同唔舒服','問清新藥點食、舊藥仲食唔食（只記錄醫生指示）','問下次覆診日期同要做嘅檢查','唔明就請醫生／護士再講一次'],
+  after:['記低醫生指示同新藥安排（照抄，唔好自己改）','更新藥物庫存同到期日','預約下次覆診／檢查','將跟進事項話畀家人知']},
+ 'zh-CN':{before:['身份证／长者卡','复诊纸／预约证明','药袋或药物清单（连现在服用的药）','转介信、检查报告（如有）','想问医生的问题清单','交通安排和陪诊人联络','水、纸巾、少量现金／八达通'],
+  during:['说最近身体变化和不舒服','问清新药怎么服、旧药还服不服（只记录医生指示）','问下次复诊日期和要做的检查','不明白就请医生／护士再讲一次'],
+  after:['记下医生指示和新药安排（照抄，不要自己改）','更新药物库存和到期日','预约下次复诊／检查','把跟进事项告诉家人']},
+ en:{before:['ID card / senior card','Appointment slip / booking proof','Medicine bags or medicine list (current medicines)','Referral letter and test reports (if any)','List of questions for the doctor','Transport plan and escort contact','Water, tissues, small cash / Octopus'],
+  during:['Mention recent changes or discomfort','Ask how to take new medicine and whether old ones continue (record instructions only)','Ask next appointment date and tests needed','Ask the doctor/nurse to repeat anything unclear'],
+  after:['Write down instructions and new medicine plan (copy exactly, do not change)','Update medicine stock and expiry dates','Book next appointment / tests','Tell family about follow-up items']}};
+function checklistFromTemplate(lang){
+  const tpl=CHECKLIST_TPL[lang]||CHECKLIST_TPL['zh-HK'];const out={};
+  ['before','during','after'].forEach(k=>{out[k]=tpl[k].map(text=>({id:uid(),text,done:false}));});
+  return out;
+}
+const OFFICIAL_RESOURCES=[
+ {id:'emg999',cat:'hotline',phone:'999',url:'',name:{'zh-HK':'緊急服務（消防／救護／警察）','zh-CN':'紧急服务（消防／救护／警察）',en:'Emergency services'},desc:{'zh-HK':'有人命危險或緊急事故，即打 999。','zh-CN':'有人命危险或紧急事故，即打 999。',en:'Call 999 for life-threatening emergencies.'}},
+ {id:'care182183',cat:'hotline',phone:'182183',url:'',name:{'zh-HK':'照顧者支援專線（24 小時）','zh-CN':'照顾者支援专线（24 小时）',en:'Caregiver Support Hotline (24h)'},desc:{'zh-HK':'照顧者壓力、暫託、社區支援轉介。照顧者唔使一個人頂。','zh-CN':'照顾者压力、暂托、社区支援转介。',en:'Caregiver stress, respite and community support referrals.'}},
+ {id:'swd',cat:'social',phone:'23432255',url:'',name:{'zh-HK':'社會福利署熱線','zh-CN':'社会福利署热线',en:'Social Welfare Department Hotline'},desc:{'zh-HK':'長者服務、家居照顧、送飯、日間中心、暫託嘅查詢入口；可問你嗰區嘅長者地區中心／鄰舍中心。','zh-CN':'长者服务、家居照顾、送饭、日间中心、暂托查询入口。',en:'Entry point for elderly services, home care, meals, day centres and respite.'}},
+ {id:'gov1823',cat:'social',phone:'1823',url:'',name:{'zh-HK':'政府一站式查詢 1823','zh-CN':'政府一站式查询 1823',en:'Government enquiry 1823'},desc:{'zh-HK':'唔知搵邊個部門，先打 1823 問路。','zh-CN':'不知道找哪个部门，先打 1823。',en:'Not sure which department? Start with 1823.'}},
+ {id:'schsa',cat:'home',phone:'',url:'https://www.schsa.org.hk/',name:{'zh-HK':'長者安居協會（一線通平安鐘）','zh-CN':'长者安居协会（一线通平安钟）',en:'Senior Citizen Home Safety Association'},desc:{'zh-HK':'平安鐘、長者家居安全與支援服務，詳情同收費以官方網站為準。','zh-CN':'平安钟、长者家居安全与支援服务，详情以官方网站为准。',en:'Personal alarm and home safety services; see official site for details and fees.'}},
+ {id:'hago',cat:'medical',phone:'',url:'',name:{'zh-HK':'醫管局 HA Go 流動應用程式','zh-CN':'医管局 HA Go 流动应用程序',en:'Hospital Authority HA Go app'},desc:{'zh-HK':'查覆診預約、配藥進度等官方服務；喺官方應用程式商店搜尋「HA Go」，認明醫院管理局出品。','zh-CN':'查复诊预约、配药进度等官方服务；在官方应用商店搜寻「HA Go」。',en:'Official app for appointments and pharmacy progress; search “HA Go” in official app stores.'}}
+];
+const I18N={
+'zh-HK':{appName:'護老伴 CareMate HK',tagline:'藥物庫存、覆診陪診、社區資源、緊急聯絡卡 — 一個平台，照顧者唔使一個人記晒。',simpleMode:'一般模式（長者）',advancedMode:'進階模式（照顧者）',today:'今日',medsStock:'藥物庫存',appointments:'覆診陪診',resources:'社區資源',emergency:'緊急聯絡卡',settings:'設定與備份',readToday:'朗讀今日安排',demo:'用示範資料試下',clearDemo:'清除示範資料',noElder:'未有長者資料。請照顧者去進階模式加入，或者先用示範資料試下（示範唔係醫療建議）。',todayMeds:'今日食藥',taken:'食咗 ✓',notTaken:'未食',undoTaken:'撳錯咗？取消',stockWarn:'庫存提醒',nextAppt:'下次覆診',daysLater:'仲有 {n} 日',todayWord:'就係今日',tomorrow:'就係聽日',noAppt:'暫時未有覆診安排',callNow:'打畀佢',emergencyCall:'緊急打 999',privacy:'私隱：所有資料只存喺你部裝置（瀏覽器 localStorage），唔上傳、唔追蹤、無廣告、無帳號。匯出檔案包含健康資料，請小心保管。',disclaimer:'重要：本平台只係提醒同備忘，唔提供醫療建議，唔判斷藥物或劑量啱唔啱，唔做藥物相互作用檢查。請跟醫生同藥劑師指示；漏服點處理、身體唔舒服，請問醫生或藥劑師，緊急致電 999。',estimateNote:'庫存日數係按你輸入嘅數量同用量推算，係估算，實際以藥袋實物為準。',stock:'現存數量',unit:'單位（如：粒）',perDose:'每次數量',daysLeft:'約夠 {n} 日',runOut:'預計用完：{d}',lowStock:'就快用完，要補藥',expiring:'就快到期',expired:'已到期，請問藥劑師點處理，唔好自己決定食唔食',expiry:'到期日',refillList:'補藥清單（覆診／去藥房前睇）',printRefill:'列印補藥清單',addMed:'加入藥物',edit:'修改',del:'刪除',save:'儲存',cancel:'取消',name:'名稱',dose:'劑量（如：1 粒）',time:'時間',mealBefore:'飯前',mealAfter:'飯後',mealWith:'跟餐',mealAny:'任何時間',everyDay:'每日',note:'備註',pharmacy:'邊度配藥／藥房',lowDays:'剩幾多日提醒補藥',adjustStock:'調整庫存',restock:'補咗藥（加數量）',stockLog:'庫存紀錄',apptList:'覆診列表',addAppt:'加入覆診',date:'日期',hospital:'醫院／診所',dept:'科別',doctor:'醫生',transport:'交通安排',items:'要帶嘅嘢',before:'出發前',during:'診症時',after:'返屋企後',addItem:'加一項',postNote:'診後筆記（照抄醫生指示）',followUp:'跟進事項',printChecklist:'列印陪診清單',exportIcs:'匯出日曆（ICS）',resourcesIntro:'以下係經核實嘅官方入口（查證日期：2026-12-19）。地區服務（長者中心、送飯、陪診、暫託）多數要經社工評估或地區中心轉介，唔好信來歷不明嘅「免費上門」推銷。',officialRes:'官方入口與熱線',myRes:'我嘅常用資源',addRes:'加入常用資源',phone:'電話',address:'地址',category:'類別',district:'所屬地區',districtGuide:'搵你嗰區服務：打 182183 照顧者支援專線或社署熱線 2343 2255，講你住邊區（{d}），請佢轉介區內長者地區中心／鄰舍中心，再問家居照顧、送飯、陪診、暫託。',emergencyCard:'緊急聯絡卡',allergy:'過敏（用戶自填）',conditions:'重要健康備註（用戶自填）',clinic:'常用醫院／診所',printA4:'列印雪櫃版（A4 大字）',printWallet:'列印銀包卡版',printPrivacy:'私隱提醒：張卡有健康同聯絡資料，貼喺屋企自己睇就好，唔好隨便影相分享去社交平台。',contacts:'緊急聯絡人',addContact:'加入聯絡人',relation:'關係',elders:'長者資料',elderName:'長者稱呼',backup:'備份與匯入',exportJson:'匯出備份（JSON）',importJson:'匯入備份（JSON）',importElderCard:'匯入安心藥卡備份',clearAll:'清除所有資料',confirmClear:'確定清除所有長者、藥物、覆診同聯絡資料？無備份就救唔返。',aiGuideTitle:'AI 使用指引（本地優先）',aiGuide:'本平台唔接任何外部 AI、唔收集 API Key，健康資料永遠唔上傳。如照顧者想用 AI 幫手整理一般資訊，只建議用本地運行嘅工具（例如 Ollama、LM Studio，完全喺自己部機行），而且切勿輸入姓名、藥名劑量、病歷等可識別健康資料；免費額度優先、唔綁卡，AI 答案唔可以代替醫生藥劑師。',font:'字體',contrast:'高對比',reduceMotion:'減少動畫',language:'語言',verifiedOn:'查證：2026-12-19',source:'官方網站',searchRes:'搜尋資源',allCat:'全部類別',refillBeforeAppt:'覆診前要補嘅藥',noWarn:'暫時無庫存警告，做得好。',doneCount:'已完成 {a}／{b}',offlineNote:'首次開啟需要網絡，之後可離線使用。',catHotline:'熱線',catSocial:'社福支援',catHome:'家居支援',catMedical:'醫療',catOther:'其他',unknownStock:'未填庫存',elder:'長者',weekday:['日','一','二','三','四','五','六']},
+'zh-CN':{appName:'护老伴 CareMate HK',tagline:'药物库存、复诊陪诊、社区资源、紧急联络卡 — 一个平台，照顾者不用一个人记完。',simpleMode:'一般模式（长者）',advancedMode:'进阶模式（照顾者）',today:'今日',medsStock:'药物库存',appointments:'复诊陪诊',resources:'社区资源',emergency:'紧急联络卡',settings:'设定与备份',readToday:'朗读今日安排',demo:'用示范资料试试',clearDemo:'清除示范资料',noElder:'未有长者资料。请照顾者去进阶模式加入，或先用示范资料试试（示范不是医疗建议）。',todayMeds:'今日服药',taken:'服了 ✓',notTaken:'未服',undoTaken:'按错了？取消',stockWarn:'库存提醒',nextAppt:'下次复诊',daysLater:'还有 {n} 天',todayWord:'就是今日',tomorrow:'就是明天',noAppt:'暂时未有复诊安排',callNow:'打给他',emergencyCall:'紧急打 999',privacy:'隐私：所有资料只存在你的装置（浏览器 localStorage），不上传、不追踪、无广告、无帐号。导出文件包含健康资料，请小心保管。',disclaimer:'重要：本平台只是提醒和备忘，不提供医疗建议，不判断药物或剂量对不对，不做药物相互作用检查。请跟医生和药剂师指示；漏服怎么处理、身体不舒服，请问医生或药剂师，紧急致电 999。',estimateNote:'库存天数是按你输入的数量和用量推算，是估算，实际以药袋实物为准。',stock:'现存数量',unit:'单位（如：粒）',perDose:'每次数量',daysLeft:'约够 {n} 天',runOut:'预计用完：{d}',lowStock:'快用完，要补药',expiring:'快到期',expired:'已到期，请问药剂师怎么处理，不要自己决定服不服',expiry:'到期日',refillList:'补药清单（复诊／去药房前看）',printRefill:'列印补药清单',addMed:'加入药物',edit:'修改',del:'删除',save:'储存',cancel:'取消',name:'名称',dose:'剂量（如：1 粒）',time:'时间',mealBefore:'饭前',mealAfter:'饭后',mealWith:'跟餐',mealAny:'任何时间',everyDay:'每日',note:'备注',pharmacy:'哪里配药／药房',lowDays:'剩多少天提醒补药',adjustStock:'调整库存',restock:'补了药（加数量）',stockLog:'库存纪录',apptList:'复诊列表',addAppt:'加入复诊',date:'日期',hospital:'医院／诊所',dept:'科别',doctor:'医生',transport:'交通安排',items:'要带的东西',before:'出发前',during:'诊症时',after:'回家后',addItem:'加一项',postNote:'诊后笔记（照抄医生指示）',followUp:'跟进事项',printChecklist:'列印陪诊清单',exportIcs:'导出日历（ICS）',resourcesIntro:'以下是经核实的官方入口（查证日期：2026-12-19）。地区服务（长者中心、送饭、陪诊、暂托）多数要经社工评估或地区中心转介，不要信来历不明的「免费上门」推销。',officialRes:'官方入口与热线',myRes:'我的常用资源',addRes:'加入常用资源',phone:'电话',address:'地址',category:'类别',district:'所属地区',districtGuide:'找你那区服务：打 182183 照顾者支援专线或社署热线 2343 2255，说你住哪区（{d}），请他转介区内长者地区中心／邻舍中心，再问家居照顾、送饭、陪诊、暂托。',emergencyCard:'紧急联络卡',allergy:'过敏（用户自填）',conditions:'重要健康备注（用户自填）',clinic:'常用医院／诊所',printA4:'列印雪柜版（A4 大字）',printWallet:'列印钱包卡版',printPrivacy:'隐私提醒：卡上有健康和联络资料，贴在家里自己看就好，不要随便拍照分享到社交平台。',contacts:'紧急联络人',addContact:'加入联络人',relation:'关系',elders:'长者资料',elderName:'长者称呼',backup:'备份与汇入',exportJson:'导出备份（JSON）',importJson:'汇入备份（JSON）',importElderCard:'汇入安心药卡备份',clearAll:'清除所有资料',confirmClear:'确定清除所有长者、药物、复诊和联络资料？无备份就救不回。',aiGuideTitle:'AI 使用指引（本地优先）',aiGuide:'本平台不接任何外部 AI、不收集 API Key，健康资料永远不上传。如照顾者想用 AI 帮忙整理一般资讯，只建议用本地运行的工具（例如 Ollama、LM Studio，完全在自己机器运行），而且切勿输入姓名、药名剂量、病历等可识别健康资料；免费额度优先、不绑卡，AI 答案不可以代替医生药剂师。',font:'字体',contrast:'高对比',reduceMotion:'减少动画',language:'语言',verifiedOn:'查证：2026-12-19',source:'官方网站',searchRes:'搜寻资源',allCat:'全部类别',refillBeforeAppt:'复诊前要补的药',noWarn:'暂时无库存警告，做得好。',doneCount:'已完成 {a}／{b}',offlineNote:'首次开启需要网络，之后可离线使用。',catHotline:'热线',catSocial:'社福支援',catHome:'家居支援',catMedical:'医疗',catOther:'其他',unknownStock:'未填库存',elder:'长者',weekday:['日','一','二','三','四','五','六']},
+en:{appName:'CareMate HK',tagline:'Medicine stock, appointment escort checklists, community resources and an emergency card — so caregivers do not carry it all in their heads.',simpleMode:'Simple mode (elder)',advancedMode:'Advanced mode (caregiver)',today:'Today',medsStock:'Medicine stock',appointments:'Appointments',resources:'Community resources',emergency:'Emergency card',settings:'Settings & backup',readToday:'Read today aloud',demo:'Try demo data',clearDemo:'Clear demo data',noElder:'No elder profile yet. A caregiver can add one in Advanced mode, or try the demo data first (demo is not medical advice).',todayMeds:'Medicine today',taken:'Taken ✓',notTaken:'Not yet',undoTaken:'Tapped by mistake? Undo',stockWarn:'Stock alerts',nextAppt:'Next appointment',daysLater:'{n} days to go',todayWord:'That is today',tomorrow:'That is tomorrow',noAppt:'No appointment scheduled',callNow:'Call',emergencyCall:'Emergency: call 999',privacy:'Privacy: all data stays on this device (browser localStorage). Nothing is uploaded or tracked. No ads, no account. Exported files contain health data — keep them safe.',disclaimer:'Important: this platform is only reminders and notes. It gives no medical advice, does not judge medicines or doses, and does not check drug interactions. Follow your doctor and pharmacist; ask them about missed doses or feeling unwell. In an emergency call 999.',estimateNote:'Days of stock are estimated from the quantity and usage you entered. Always check the actual medicine bags.',stock:'Stock on hand',unit:'Unit (e.g. tablets)',perDose:'Quantity per dose',daysLeft:'About {n} days left',runOut:'Expected to run out: {d}',lowStock:'Running low — refill needed',expiring:'Expiring soon',expired:'Expired — ask a pharmacist what to do; do not decide yourself',expiry:'Expiry date',refillList:'Refill list (check before appointment / pharmacy)',printRefill:'Print refill list',addMed:'Add medicine',edit:'Edit',del:'Delete',save:'Save',cancel:'Cancel',name:'Name',dose:'Dose (e.g. 1 tablet)',time:'Time',mealBefore:'Before food',mealAfter:'After food',mealWith:'With food',mealAny:'Any time',everyDay:'Every day',note:'Note',pharmacy:'Where dispensed / pharmacy',lowDays:'Warn when days left ≤',adjustStock:'Adjust stock',restock:'Refilled (add quantity)',stockLog:'Stock log',apptList:'Appointments',addAppt:'Add appointment',date:'Date',hospital:'Hospital / clinic',dept:'Department',doctor:'Doctor',transport:'Transport plan',items:'Things to bring',before:'Before leaving',during:'During consultation',after:'Back home',addItem:'Add item',postNote:'Post-visit notes (copy doctor instructions)',followUp:'Follow-up items',printChecklist:'Print escort checklist',exportIcs:'Export calendar (ICS)',resourcesIntro:'Verified official entry points below (checked 2026-12-19). District services (elderly centres, meals, escort, respite) usually need social worker assessment or district centre referral. Beware of unknown “free home visit” sales.',officialRes:'Official entry points & hotlines',myRes:'My saved resources',addRes:'Add saved resource',phone:'Phone',address:'Address',category:'Category',district:'District',districtGuide:'To find services in your district ({d}): call the Caregiver Support Hotline 182183 or SWD 2343 2255, say your district, and ask for referral to your District Elderly Community Centre / Neighbourhood Elderly Centre for home care, meals, escort and respite.',emergencyCard:'Emergency contact card',allergy:'Allergies (entered by user)',conditions:'Important health notes (entered by user)',clinic:'Usual hospital / clinic',printA4:'Print fridge version (A4 large print)',printWallet:'Print wallet card',printPrivacy:'Privacy reminder: the card holds health and contact details. Keep it at home; do not photograph and share it on social media.',contacts:'Emergency contacts',addContact:'Add contact',relation:'Relationship',elders:'Elder profiles',elderName:'Elder name',backup:'Backup & import',exportJson:'Export backup (JSON)',importJson:'Import backup (JSON)',importElderCard:'Import Elder Med Card backup',clearAll:'Clear all data',confirmClear:'Clear all elders, medicines, appointments and contacts? Without a backup this cannot be undone.',aiGuideTitle:'AI guidance (local first)',aiGuide:'This platform connects to no external AI and collects no API keys; health data is never uploaded. If a caregiver uses AI for general information, use local tools only (e.g. Ollama, LM Studio running fully on your own computer), never enter names, medicine doses or medical records, prefer free tiers without a card, and never treat AI answers as a substitute for a doctor or pharmacist.',font:'Font size',contrast:'High contrast',reduceMotion:'Reduce motion',language:'Language',verifiedOn:'Checked: 2026-12-19',source:'Official website',searchRes:'Search resources',allCat:'All categories',refillBeforeAppt:'Refill before appointment',noWarn:'No stock alerts right now. Well done.',doneCount:'Done {a} / {b}',offlineNote:'First opening needs a network connection; afterwards it works offline.',catHotline:'Hotlines',catSocial:'Social welfare',catHome:'Home support',catMedical:'Medical',catOther:'Other',unknownStock:'Stock not entered',elder:'Elder',weekday:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']}
+};
+function defaultState(){return {version:1,lang:'zh-HK',mode:'simple',font:1,contrast:false,reduceMotion:false,tab:'today',
+ elders:[],currentElderId:null,meds:[],appointments:[],contacts:[],resources:[],taken:{},stockLog:[],demo:false};}
+function medsForDate(state,elderId,date){
+ const dow=date.getDay();
+ return state.meds.filter(m=>m.elderId===elderId&&m.active!==false&&Array.isArray(m.days)&&m.days.includes(dow))
+  .slice().sort((a,b)=>a.time.localeCompare(b.time)||a.name.localeCompare(b.name));}
+function nextAppointment(state,elderId,now){
+ const today=dateKey(now);
+ return state.appointments.filter(a=>a.elderId===elderId&&a.date>=today)
+  .slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0]||null;}
+function dailyUse(med){
+ const per=Number(med.qtyPerDose)||0;const days=(med.days&&med.days.length)?med.days.length:7;
+ return per*days/7;}
+function stockInfo(med,now){
+ now=now||new Date();
+ const use=dailyUse(med);
+ let daysLeft=null,runOut=null;
+ if(med.stock!==null&&med.stock!==undefined&&med.stock!==''&&use>0){
+  daysLeft=Math.floor(Number(med.stock)/use);
+  runOut=dateKey(addDays(now,daysLeft));}
+ const lowDays=(med.lowDays===undefined||med.lowDays===null)?7:Number(med.lowDays);
+ const low=daysLeft!==null&&daysLeft<=lowDays;
+ let expiryDays=null,expired=false,expiring=false;
+ if(med.expiry){expiryDays=daysUntil(med.expiry,now);expired=expiryDays<0;expiring=!expired&&expiryDays<=30;}
+ return {dailyUse:use,daysLeft,runOut,low,expiryDays,expired,expiring,unknown:daysLeft===null};}
+function refillList(state,elderId,now){
+ now=now||new Date();
+ const appt=nextAppointment(state,elderId,now);
+ return state.meds.filter(m=>m.elderId===elderId&&m.active!==false).map(m=>({med:m,info:stockInfo(m,now)}))
+  .filter(x=>x.info.low||x.info.expired||x.info.expiring||(appt&&x.info.runOut&&x.info.runOut<=appt.date))
+  .sort((a,b)=>(a.info.daysLeft===null?9999:a.info.daysLeft)-(b.info.daysLeft===null?9999:b.info.daysLeft));}
+function applyTaken(state,med,dateStr,taken){
+ const qty=Number(med.qtyPerDose)||0;
+ if(med.stock!==null&&med.stock!==undefined&&med.stock!==''){
+  med.stock=Math.max(0,Math.round((Number(med.stock)+(taken?-qty:qty))*100)/100);}
+ state.stockLog.unshift({id:uid(),medId:med.id,elderId:med.elderId,date:dateStr,delta:taken?-qty:qty,reason:taken?'taken':'undo',stockAfter:med.stock});
+ return med;}
+function icsEscape(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');}
+const BYDAY=['SU','MO','TU','WE','TH','FR','SA'];
+function buildICS(state,elderId,now){
+ now=now||new Date();
+ const elder=state.elders.find(e=>e.id===elderId);
+ const stamp=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CareMateHK//v1.0.0//ZH','CALSCALE:GREGORIAN'];
+ state.meds.filter(m=>m.elderId===elderId&&m.active!==false).forEach(m=>{
+  const days=(m.days&&m.days.length?m.days:[0,1,2,3,4,5,6]).slice().sort();
+  let d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  for(let i=0;i<7;i++){if(days.includes(d.getDay()))break;d.setDate(d.getDate()+1);}
+  const t=(m.time||'08:00').split(':');
+  lines.push('BEGIN:VEVENT','UID:'+m.id+'@caremate-hk','DTSTAMP:'+stamp,
+   'DTSTART:'+dateKey(d).replace(/-/g,'')+'T'+pad(+t[0])+pad(+t[1])+'00',
+   'RRULE:FREQ=WEEKLY;BYDAY='+days.map(x=>BYDAY[x]).join(','),
+   'SUMMARY:'+icsEscape('食藥 '+(elder?elder.name+' ':'')+m.name+' '+m.dose),
+   'DESCRIPTION:'+icsEscape((m.note||'')+' 只係提醒，請跟醫生指示。'),
+   'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+icsEscape('食藥 '+m.name),'END:VALARM','END:VEVENT');});
+ state.appointments.filter(a=>a.elderId===elderId).forEach(a=>{
+  const t=(a.time||'09:00').split(':');
+  lines.push('BEGIN:VEVENT','UID:'+a.id+'@caremate-hk','DTSTAMP:'+stamp,
+   'DTSTART:'+a.date.replace(/-/g,'')+'T'+pad(+t[0])+pad(+t[1])+'00',
+   'SUMMARY:'+icsEscape('覆診 '+(elder?elder.name+' ':'')+a.hospital+(a.dept?' '+a.dept:'')+(a.doctor?' '+a.doctor:'')),
+   'DESCRIPTION:'+icsEscape((a.items?'要帶：'+a.items+' ':'')+(a.transport?'交通：'+a.transport+' ':'')+(a.note||'')),
+   'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+icsEscape('聽日覆診 '+(a.items?'記得帶：'+a.items:'')),'END:VALARM','END:VEVENT');});
+ lines.push('END:VCALENDAR');return lines.join('\r\n')+'\r\n';}
+function exportData(state){const c=JSON.parse(JSON.stringify(state));c.exportedAt=new Date().toISOString();c.app='CareMateHK';c.version=1;return c;}
+function sanitizeMed(m){return {id:String(m.id||uid()),elderId:String(m.elderId||''),name:String(m.name||''),dose:String(m.dose||''),
+ time:/^([01]\d|2[0-3]):[0-5]\d$/.test(m.time)?m.time:'08:00',meal:['before','after','with','any'].includes(m.meal)?m.meal:'any',
+ days:Array.isArray(m.days)?m.days.filter(d=>Number.isInteger(d)&&d>=0&&d<=6):[0,1,2,3,4,5,6],note:String(m.note||''),active:m.active!==false,
+ qtyPerDose:Number(m.qtyPerDose)>0?Number(m.qtyPerDose):1,
+ stock:(m.stock===null||m.stock===undefined||m.stock===''||isNaN(Number(m.stock)))?null:Number(m.stock),
+ stockUnit:String(m.stockUnit||'粒'),lowDays:Number(m.lowDays)>=0?Number(m.lowDays):7,
+ expiry:/^\d{4}-\d{2}-\d{2}$/.test(m.expiry||'')?m.expiry:'',pharmacy:String(m.pharmacy||'')};}
+function sanitizeAppt(a,lang){const cl=(a.checklist&&typeof a.checklist==='object')?a.checklist:null;
+ const checklist=cl?{before:(cl.before||[]).map(i=>({id:String(i.id||uid()),text:String(i.text||''),done:!!i.done})),
+  during:(cl.during||[]).map(i=>({id:String(i.id||uid()),text:String(i.text||''),done:!!i.done})),
+  after:(cl.after||[]).map(i=>({id:String(i.id||uid()),text:String(i.text||''),done:!!i.done}))}:checklistFromTemplate(lang||'zh-HK');
+ return {id:String(a.id||uid()),elderId:String(a.elderId||''),date:a.date,time:/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time)?a.time:'09:00',
+ hospital:String(a.hospital||''),dept:String(a.dept||''),doctor:String(a.doctor||''),items:String(a.items||''),
+ transport:String(a.transport||''),note:String(a.note||''),postNote:String(a.postNote||''),followUp:String(a.followUp||''),checklist};}
+function validateImport(obj){
+ if(!obj||typeof obj!=='object')throw new Error('not-object');
+ if(obj.app&&obj.app!=='CareMateHK')throw new Error('wrong-app');
+ const s=defaultState();
+ ['elders','meds','appointments','contacts','resources','stockLog'].forEach(k=>{
+  if(obj[k]!==undefined&&!Array.isArray(obj[k]))throw new Error('bad-'+k);
+  s[k]=(obj[k]||[]).filter(x=>x&&typeof x==='object');});
+ s.elders=s.elders.map(e=>({id:String(e.id||uid()),name:String(e.name||''),note:String(e.note||''),allergy:String(e.allergy||''),conditions:String(e.conditions||''),clinic:String(e.clinic||''),district:String(e.district||'')}));
+ s.meds=s.meds.map(sanitizeMed);
+ s.appointments=s.appointments.filter(a=>/^\d{4}-\d{2}-\d{2}$/.test(a.date||'')).map(a=>sanitizeAppt(a,obj.lang));
+ s.contacts=s.contacts.map(c=>({id:String(c.id||uid()),elderId:String(c.elderId||''),name:String(c.name||''),phone:String(c.phone||''),relation:String(c.relation||'')}));
+ s.resources=s.resources.map(r=>({id:String(r.id||uid()),name:String(r.name||''),phone:String(r.phone||''),address:String(r.address||''),cat:String(r.cat||'other'),note:String(r.note||'')}));
+ s.taken=(obj.taken&&typeof obj.taken==='object'&&!Array.isArray(obj.taken))?obj.taken:{};
+ s.currentElderId=s.elders.some(e=>e.id===obj.currentElderId)?obj.currentElderId:(s.elders[0]?s.elders[0].id:null);
+ if(['zh-HK','zh-CN','en'].includes(obj.lang))s.lang=obj.lang;
+ if(['simple','advanced'].includes(obj.mode))s.mode=obj.mode;
+ return s;}
+function importElderMedCard(obj){
+ if(!obj||typeof obj!=='object')throw new Error('not-object');
+ if(obj.app&&obj.app!=='ElderMedicationCard')throw new Error('wrong-app');
+ const s=defaultState();
+ s.elders=(obj.elders||[]).filter(x=>x&&typeof x==='object').map(e=>({id:String(e.id||uid()),name:String(e.name||''),note:String(e.note||''),allergy:'',conditions:'',clinic:'',district:''}));
+ s.meds=(obj.meds||[]).filter(x=>x&&typeof x==='object').map(m=>sanitizeMed(Object.assign({},m,{qtyPerDose:1,stock:null,lowDays:7})));
+ s.appointments=(obj.appointments||[]).filter(a=>a&&/^\d{4}-\d{2}-\d{2}$/.test(a.date||'')).map(a=>sanitizeAppt(a,obj.lang));
+ s.contacts=(obj.contacts||[]).filter(x=>x&&typeof x==='object').map(c=>({id:String(c.id||uid()),elderId:String(c.elderId||''),name:String(c.name||''),phone:String(c.phone||''),relation:String(c.relation||'')}));
+ s.taken=(obj.taken&&typeof obj.taken==='object'&&!Array.isArray(obj.taken))?obj.taken:{};
+ s.currentElderId=s.elders.some(e=>e.id===obj.currentElderId)?obj.currentElderId:(s.elders[0]?s.elders[0].id:null);
+ if(['zh-HK','zh-CN','en'].includes(obj.lang))s.lang=obj.lang;
+ return s;}
+function demoState(){
+ const s=defaultState();const elderId=uid();s.demo=true;
+ const appt=addDays(new Date(),7);const exp=addDays(new Date(),20);
+ s.elders=[{id:elderId,name:'陳婆婆（示範）',note:'示範資料，唔係醫療建議',allergy:'（示範）青霉素',conditions:'（示範）長期病患，覆診跟進',clinic:'示範醫院',district:'沙田區'}];
+ s.currentElderId=elderId;
+ s.meds=[
+  {id:uid(),elderId,name:'示範藥 A',dose:'1 粒',time:'08:00',meal:'after',days:[0,1,2,3,4,5,6],note:'示範，唔係真藥',active:true,qtyPerDose:1,stock:28,stockUnit:'粒',lowDays:7,expiry:dateKey(addDays(new Date(),180)),pharmacy:'示範醫院藥房'},
+  {id:uid(),elderId,name:'示範藥 B',dose:'1 粒',time:'13:00',meal:'before',days:[0,1,2,3,4,5,6],note:'',active:true,qtyPerDose:1,stock:5,stockUnit:'粒',lowDays:7,expiry:dateKey(exp),pharmacy:'示範醫院藥房'},
+  {id:uid(),elderId,name:'示範藥 C',dose:'1 粒',time:'21:00',meal:'any',days:[1,3,5],note:'瞓覺前',active:true,qtyPerDose:1,stock:12,stockUnit:'粒',lowDays:7,expiry:'',pharmacy:''}];
+ const a={id:uid(),elderId,date:dateKey(appt),time:'10:30',hospital:'示範醫院（示範）',dept:'內科',doctor:'示範醫生',items:'身份證、覆診紙、藥袋',transport:'家人陪診，的士',note:'',postNote:'',followUp:''};
+ a.checklist=checklistFromTemplate('zh-HK');s.appointments=[a];
+ s.contacts=[{id:uid(),elderId,name:'大女（示範）',phone:'00000000',relation:'家人'}];
+ s.resources=[{id:uid(),name:'區內長者中心（示範）',phone:'00000000',address:'示範地址',cat:'social',note:'示範'}];
+ return s;}
+if(typeof module!=='undefined'&&module.exports){
+ module.exports={I18N,DISTRICTS,CHECKLIST_TPL,OFFICIAL_RESOURCES,defaultState,medsForDate,nextAppointment,daysUntil,dailyUse,stockInfo,refillList,applyTaken,buildICS,exportData,validateImport,importElderMedCard,checklistFromTemplate,demoState,dateKey,addDays};}
+</script>
+<script id="ui">
+'use strict';
+(function(){
+if(typeof document==='undefined')return;
+let state=defaultState();
+try{const raw=localStorage.getItem(STORE_KEY);if(raw)state=Object.assign(defaultState(),JSON.parse(raw));}catch(e){}
+const params=new URLSearchParams(location.search);
+if(params.get('demo')==='1'&&state.elders.length===0){state=demoState();save();}
+let editing={elder:null,med:null,appt:null,contact:null,resource:null};
+let resQuery='',resCat='all';
+const $=s=>document.querySelector(s);
+function t(k,vars){const d=I18N[state.lang]||I18N['zh-HK'];let v=d[k]!==undefined?d[k]:(I18N['zh-HK'][k]||k);
+ if(vars&&typeof v==='string')Object.keys(vars).forEach(x=>{v=v.split('{'+x+'}').join(vars[x]);});return v;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){}}
+function elder(){return state.elders.find(e=>e.id===state.currentElderId)||state.elders[0]||null;}
+function mealTxt(m){return t({before:'mealBefore',after:'mealAfter',with:'mealWith',any:'mealAny'}[m]||'mealAny');}
+function catTxt(c){return t({hotline:'catHotline',social:'catSocial',home:'catHome',medical:'catMedical',other:'catOther'}[c]||'catOther');}
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:type||'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function printHtml(html){$('#printArea').innerHTML=html;window.print();}
+function stockBadge(m){
+ const info=stockInfo(m);let h='';
+ if(info.expired)h+=' <span class="badge red">'+esc(t('expired'))+'</span>';
+ else if(info.expiring)h+=' <span class="badge">'+esc(t('expiring'))+'（'+esc(m.expiry)+'）</span>';
+ if(info.low)h+=' <span class="badge red">'+esc(t('lowStock'))+'</span>';
+ return h;}
+function stockLine(m){
+ const info=stockInfo(m);
+ if(info.unknown)return esc(t('unknownStock'));
+ return esc(t('stock'))+' '+esc(m.stock)+' '+esc(m.stockUnit||'')+' · '+esc(t('daysLeft',{n:info.daysLeft}))+' · '+esc(t('runOut',{d:info.runOut}));}
+function tabsForMode(){return state.mode==='simple'?['today','resources','emergency']:['today','medsStock','appointments','resources','emergency','settings'];}
+function renderChrome(){
+ document.documentElement.lang=state.lang==='zh-HK'?'zh-Hant-HK':state.lang;
+ document.documentElement.style.setProperty('--scale',[1,1.18,1.38][state.font-1]||1);
+ document.body.classList.toggle('contrast',!!state.contrast);
+ document.body.classList.toggle('reduce-motion',!!state.reduceMotion);
+ $('#appTitle').textContent=t('appName');$('#appTagline').textContent=t('tagline');
+ $('#disclaimer').textContent=t('disclaimer');$('#privacy').textContent=t('privacy');$('#offlineNote').textContent=t('offlineNote');
+ $('#langGroup').innerHTML=[['zh-HK','繁體'],['zh-CN','简体'],['en','English']].map(([l,label])=>
+  '<button type="button" data-lang="'+l+'" aria-pressed="'+(state.lang===l)+'">'+label+'</button>').join(' ');
+ $('#modeBtn').textContent=state.mode==='simple'?t('advancedMode'):t('simpleMode');
+ $('#fontGroup').innerHTML=[1,2,3].map(f=>'<button type="button" data-font="'+f+'" aria-pressed="'+(state.font===f)+'" aria-label="'+esc(t('font'))+' '+f+'">'+'A'+'+'.repeat(f-1)+'</button>').join(' ');
+ $('#contrastBtn').textContent=t('contrast');$('#contrastBtn').setAttribute('aria-pressed',!!state.contrast);
+ $('#motionBtn').textContent=t('reduceMotion');$('#motionBtn').setAttribute('aria-pressed',!!state.reduceMotion);
+ $('#elderLabel').textContent=t('elder');
+ $('#elderSel').innerHTML=state.elders.map(e=>'<option value="'+esc(e.id)+'"'+(elder()&&e.id===elder().id?' selected':'')+'>'+esc(e.name)+'</option>').join('')||'<option value="">—</option>';
+ if(!tabsForMode().includes(state.tab))state.tab='today';
+ $('#tabs').innerHTML=tabsForMode().map(tab=>'<button type="button" data-tab="'+tab+'" aria-pressed="'+(state.tab===tab)+'">'+esc(t(tab))+'</button>').join('');
+ document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{state.lang=b.dataset.lang;save();render();});
+ document.querySelectorAll('[data-font]').forEach(b=>b.onclick=()=>{state.font=+b.dataset.font;save();render();});
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;save();render();});
+}
+function emptyView(){
+ return '<section class="card"><p class="big">'+esc(t('noElder'))+'</p><div class="row">'
+ +'<button type="button" class="primary" id="demoBtn">'+esc(t('demo'))+'</button></div></section>';}
+function todayView(){
+ const e=elder();if(!e)return emptyView();
+ const now=new Date();const meds=medsForDate(state,e.id,now);const tk=dateKey(now);
+ const takenMap=state.taken[tk]||{};
+ const appt=nextAppointment(state,e.id,now);
+ const refills=refillList(state,e.id,now);
+ let h='<section class="card"><h2>'+esc(e.name)+' · '+esc(t('todayMeds'))+'</h2>';
+ if(state.demo)h+='<p class="warn">'+esc(t('demo'))+' — '+esc(t('disclaimer'))+'</p>';
+ if(!meds.length)h+='<p class="big muted">—</p>';
+ meds.forEach(m=>{
+  const done=!!takenMap[m.id];
+  h+='<div class="med"><div class="info"><div class="name">'+esc(m.time)+'　'+esc(m.name)+'　'+esc(m.dose)+'</div>'
+   +'<div class="muted">'+esc(mealTxt(m.meal))+(m.note?' · '+esc(m.note):'')+'</div>'
+   +'<div class="muted">'+stockLine(m)+stockBadge(m)+'</div></div>'
+   +'<button type="button" class="takenBtn" data-taken="'+esc(m.id)+'" aria-pressed="'+done+'">'+esc(done?t('taken'):t('notTaken'))+'</button></div>';});
+ h+='<div class="row"><button type="button" id="readBtn" class="accent">'+esc(t('readToday'))+'</button></div></section>';
+ h+='<section class="card"><h2>'+esc(t('stockWarn'))+'</h2>';
+ if(!refills.length)h+='<p class="ok big">'+esc(t('noWarn'))+'</p>';
+ refills.forEach(x=>{h+='<p class="warn big"><strong>'+esc(x.med.name)+'</strong> — '+stockLine(x.med)+stockBadge(x.med)+'</p>';});
+ h+='<p class="muted">'+esc(t('estimateNote'))+'</p></section>';
+ h+='<section class="card"><h2>'+esc(t('nextAppt'))+'</h2>';
+ if(appt){const d=daysUntil(appt.date,now);
+  h+='<p class="big"><strong>'+esc(appt.date)+' '+esc(appt.time)+'</strong>　'+esc(appt.hospital)+' '+esc(appt.dept)+' '+esc(appt.doctor)+'</p>'
+   +'<p class="big">'+esc(d===0?t('todayWord'):d===1?t('tomorrow'):t('daysLater',{n:d}))+'</p>'
+   +(appt.items?'<p>'+esc(t('items'))+'：'+esc(appt.items)+'</p>':'');}
+ else h+='<p class="big muted">'+esc(t('noAppt'))+'</p>';
+ h+='</section>';
+ const contacts=state.contacts.filter(c=>c.elderId===e.id);
+ h+='<section class="card"><h2>'+esc(t('emergency'))+'</h2>'
+  +'<a class="call emg" href="tel:999"><span>'+esc(t('emergencyCall'))+'</span><span class="num">999</span></a>'
+  +contacts.map(c=>'<a class="call" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,''))+'"><span>'+esc(c.name)+'（'+esc(c.relation)+'）</span><span class="num">'+esc(c.phone)+'</span></a>').join('')
+  +'</section>';
+ return h;}
+function medsView(){
+ const e=elder();if(!e)return emptyView();
+ const m=editing.med?state.meds.find(x=>x.id===editing.med):null;
+ const refills=refillList(state,e.id,new Date());
+ let h='<section class="card"><h2>'+esc(t('refillList'))+'</h2>';
+ if(!refills.length)h+='<p class="ok">'+esc(t('noWarn'))+'</p>';
+ refills.forEach(x=>{h+='<p class="warn"><strong>'+esc(x.med.name)+'</strong> — '+stockLine(x.med)+stockBadge(x.med)
+  +(x.med.pharmacy?' · '+esc(x.med.pharmacy):'')+'</p>';});
+ h+='<p class="muted">'+esc(t('estimateNote'))+'</p><div class="row"><button type="button" id="printRefillBtn">'+esc(t('printRefill'))+'</button></div></section>';
+ h+='<section class="card"><h2>'+esc(t('medsStock'))+'</h2>';
+ state.meds.filter(x=>x.elderId===e.id).forEach(x=>{
+  h+='<div class="med"><div class="info"><div class="name">'+esc(x.time)+' '+esc(x.name)+' '+esc(x.dose)+'</div>'
+   +'<div class="muted">'+esc(mealTxt(x.meal))+' · '+(x.days.length===7?esc(t('everyDay')):x.days.slice().sort().map(d=>esc(t('weekday')[d])).join('、'))
+   +(x.expiry?' · '+esc(t('expiry'))+' '+esc(x.expiry):'')+(x.pharmacy?' · '+esc(x.pharmacy):'')+'</div>'
+   +'<div>'+stockLine(x)+stockBadge(x)+'</div></div>'
+   +'<div class="row"><button type="button" data-restock="'+esc(x.id)+'">'+esc(t('restock'))+'</button>'
+   +'<button type="button" data-editmed="'+esc(x.id)+'">'+esc(t('edit'))+'</button>'
+   +'<button type="button" class="danger" data-delmed="'+esc(x.id)+'">'+esc(t('del'))+'</button></div></div>';});
+ h+='<h3>'+esc(t('addMed'))+'</h3><form class="grid" id="medForm">'
+  +field('medName',t('name'),m?m.name:'','text',true)
+  +field('medDose',t('dose'),m?m.dose:'1 粒')
+  +field('medTime',t('time'),m?m.time:'08:00','time',true)
+  +'<div><label for="medMeal">'+esc(mealTxt('any'))+'</label><select id="medMeal">'
+  +['before','after','with','any'].map(x=>'<option value="'+x+'"'+(m&&m.meal===x?' selected':'')+'>'+esc(mealTxt(x))+'</option>').join('')+'</select></div>'
+  +field('medQty',t('perDose'),m?m.qtyPerDose:1,'number')
+  +field('medStock',t('stock'),m&&m.stock!==null?m.stock:'','number')
+  +field('medUnit',t('unit'),m?m.stockUnit:'粒')
+  +field('medLow',t('lowDays'),m?m.lowDays:7,'number')
+  +field('medExpiry',t('expiry'),m?m.expiry:'','date')
+  +field('medPharmacy',t('pharmacy'),m?m.pharmacy:'')
+  +field('medNote',t('note'),m?m.note:'')
+  +'<div><label>'+esc(t('everyDay'))+'</label><div class="row">'
+  +[0,1,2,3,4,5,6].map(d=>'<label style="font-weight:400"><input type="checkbox" class="medDay" value="'+d+'" style="width:26px;height:26px"'+((!m||m.days.includes(d))?' checked':'')+'> '+esc(t('weekday')[d])+'</label>').join('')
+  +'</div></div>'
+  +'<div class="row"><button type="submit" class="primary">'+esc(t('save'))+'</button>'
+  +(m?'<button type="button" id="cancelMed">'+esc(t('cancel'))+'</button>':'')+'</div></form></section>';
+ const log=state.stockLog.filter(l=>l.elderId===e.id).slice(0,20);
+ h+='<section class="card"><h2>'+esc(t('stockLog'))+'</h2>'
+  +(log.length?log.map(l=>{const med=state.meds.find(x=>x.id===l.medId);
+    return '<p>'+esc(l.date)+' · '+esc(med?med.name:l.medId)+' · '+(l.delta>0?'+':'')+esc(l.delta)+' → '+esc(l.stockAfter===null?'—':l.stockAfter)+'</p>';}).join(''):'<p class="muted">—</p>')
+  +'</section>';
+ return h;}
+function field(id,label,value,type,required){
+ return '<div><label for="'+id+'">'+esc(label)+'</label><input id="'+id+'" type="'+(type||'text')+'" value="'+esc(value==null?'':value)+'"'+(required?' required':'')+(type==='number'?' step="any" min="0"':'')+'></div>';}
+function appointmentsView(){
+ const e=elder();if(!e)return emptyView();
+ const a=editing.appt?state.appointments.find(x=>x.id===editing.appt):null;
+ const list=state.appointments.filter(x=>x.elderId===e.id).slice().sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+ const refills=refillList(state,e.id,new Date());
+ let h='<section class="card"><h2>'+esc(t('apptList'))+'</h2>';
+ if(refills.length)h+='<h3>'+esc(t('refillBeforeAppt'))+'</h3>'+refills.map(x=>'<p class="warn"><strong>'+esc(x.med.name)+'</strong> — '+stockLine(x.med)+'</p>').join('');
+ list.forEach(x=>{
+  h+='<div class="card" style="margin-top:14px"><p class="big"><strong>'+esc(x.date)+' '+esc(x.time)+'</strong>　'+esc(x.hospital)+' '+esc(x.dept)+' '+esc(x.doctor)+'</p>'
+   +(x.transport?'<p>'+esc(t('transport'))+'：'+esc(x.transport)+'</p>':'')
+   +(x.items?'<p>'+esc(t('items'))+'：'+esc(x.items)+'</p>':'');
+  ['before','during','after'].forEach(stage=>{
+   const items=x.checklist[stage]||[];const done=items.filter(i=>i.done).length;
+   h+='<h3>'+esc(t(stage))+' <span class="muted">('+esc(t('doneCount',{a:done,b:items.length}))+')</span></h3><ul class="check">'
+    +items.map(i=>'<li class="'+(i.done?'done':'')+'"><input type="checkbox" data-check="'+esc(x.id)+'|'+stage+'|'+esc(i.id)+'"'+(i.done?' checked':'')+' aria-label="'+esc(i.text)+'"><span class="txt">'+esc(i.text)+'</span><button type="button" data-delitem="'+esc(x.id)+'|'+stage+'|'+esc(i.id)+'">'+esc(t('del'))+'</button></li>').join('')
+    +'</ul><div class="row"><input id="new-'+esc(x.id)+'-'+stage+'" placeholder="'+esc(t('addItem'))+'" style="flex:1 1 220px"><button type="button" data-additem="'+esc(x.id)+'|'+stage+'">'+esc(t('addItem'))+'</button></div>';});
+  h+='<div class="grid" style="display:grid;gap:12px;margin-top:14px">'
+   +'<div><label for="post-'+esc(x.id)+'">'+esc(t('postNote'))+'</label><textarea id="post-'+esc(x.id)+'">'+esc(x.postNote)+'</textarea></div>'
+   +'<div><label for="follow-'+esc(x.id)+'">'+esc(t('followUp'))+'</label><textarea id="follow-'+esc(x.id)+'">'+esc(x.followUp)+'</textarea></div></div>'
+   +'<div class="row" style="margin-top:12px"><button type="button" class="primary" data-saveapptnote="'+esc(x.id)+'">'+esc(t('save'))+'</button>'
+   +'<button type="button" data-printappt="'+esc(x.id)+'">'+esc(t('printChecklist'))+'</button>'
+   +'<button type="button" data-editappt="'+esc(x.id)+'">'+esc(t('edit'))+'</button>'
+   +'<button type="button" class="danger" data-delappt="'+esc(x.id)+'">'+esc(t('del'))+'</button></div></div>';});
+ h+='<h3>'+esc(t('addAppt'))+'</h3><form class="grid" id="apptForm">'
+  +field('apptDate',t('date'),a?a.date:dateKey(addDays(new Date(),7)),'date',true)
+  +field('apptTime',t('time'),a?a.time:'10:30','time',true)
+  +field('apptHospital',t('hospital'),a?a.hospital:'','text',true)
+  +field('apptDept',t('dept'),a?a.dept:'')
+  +field('apptDoctor',t('doctor'),a?a.doctor:'')
+  +field('apptTransport',t('transport'),a?a.transport:'')
+  +field('apptItems',t('items'),a?a.items:'')
+  +field('apptNote',t('note'),a?a.note:'')
+  +'<div class="row"><button type="submit" class="primary">'+esc(t('save'))+'</button>'
+  +(a?'<button type="button" id="cancelAppt">'+esc(t('cancel'))+'</button>':'')+'</div></form>'
+  +'<div class="row" style="margin-top:14px"><button type="button" id="icsBtn">'+esc(t('exportIcs'))+'</button></div></section>';
+ return h;}
+function resourcesView(){
+ const e=elder();
+ const q=resQuery.trim().toLowerCase();
+ const match=(name,desc,cat)=>(resCat==='all'||cat===resCat)&&(!q||(name+desc).toLowerCase().includes(q));
+ let h='<section class="card"><h2>'+esc(t('resources'))+'</h2><p>'+esc(t('resourcesIntro'))+'</p>'
+  +'<div class="row"><input id="resSearch" placeholder="'+esc(t('searchRes'))+'" value="'+esc(resQuery)+'" style="flex:1 1 220px">'
+  +'<select id="resCat" style="flex:0 1 220px"><option value="all">'+esc(t('allCat'))+'</option>'
+  +['hotline','social','home','medical','other'].map(c=>'<option value="'+c+'"'+(resCat===c?' selected':'')+'>'+esc(catTxt(c))+'</option>').join('')+'</select></div>';
+ if(e&&e.district)h+='<p class="ok">'+esc(t('districtGuide',{d:e.district}))+'</p>';
+ h+='<h3>'+esc(t('officialRes'))+'</h3>';
+ OFFICIAL_RESOURCES.forEach(r=>{
+  const name=r.name[state.lang]||r.name['zh-HK'],desc=r.desc[state.lang]||r.desc['zh-HK'];
+  if(!match(name,desc,r.cat))return;
+  h+='<div class="med"><div class="info"><div class="name">'+esc(name)+' <span class="badge">'+esc(catTxt(r.cat))+'</span></div>'
+   +'<div>'+esc(desc)+'</div><div class="muted">'+esc(t('verifiedOn'))+'</div></div><div class="row">'
+   +(r.phone?'<a class="btn primary" href="tel:'+esc(r.phone)+'">'+esc(t('callNow'))+' '+esc(r.phone)+'</a>':'')
+   +(r.url?'<a class="btn" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(t('source'))+'</a>':'')
+   +'</div></div>';});
+ h+='<h3>'+esc(t('myRes'))+'</h3>';
+ state.resources.forEach(r=>{
+  if(!match(r.name,(r.address||'')+(r.note||''),r.cat))return;
+  h+='<div class="med"><div class="info"><div class="name">'+esc(r.name)+' <span class="badge">'+esc(catTxt(r.cat))+'</span></div>'
+   +'<div class="muted">'+esc(r.address||'')+(r.note?' · '+esc(r.note):'')+'</div></div><div class="row">'
+   +(r.phone?'<a class="btn primary" href="tel:'+esc(r.phone.replace(/[^0-9+]/g,''))+'">'+esc(t('callNow'))+' '+esc(r.phone)+'</a>':'')
+   +(state.mode==='advanced'?'<button type="button" data-editres="'+esc(r.id)+'">'+esc(t('edit'))+'</button><button type="button" class="danger" data-delres="'+esc(r.id)+'">'+esc(t('del'))+'</button>':'')
+   +'</div></div>';});
+ if(state.mode==='advanced'){
+  const r=editing.resource?state.resources.find(x=>x.id===editing.resource):null;
+  h+='<h3>'+esc(t('addRes'))+'</h3><form class="grid" id="resForm">'
+   +field('resName',t('name'),r?r.name:'','text',true)+field('resPhone',t('phone'),r?r.phone:'','tel')
+   +field('resAddress',t('address'),r?r.address:'')
+   +'<div><label for="resCatInput">'+esc(t('category'))+'</label><select id="resCatInput">'
+   +['hotline','social','home','medical','other'].map(c=>'<option value="'+c+'"'+(r&&r.cat===c?' selected':'')+'>'+esc(catTxt(c))+'</option>').join('')+'</select></div>'
+   +field('resNote',t('note'),r?r.note:'')
+   +'<div class="row"><button type="submit" class="primary">'+esc(t('save'))+'</button></div></form>';}
+ h+='</section><section class="card"><h2>'+esc(t('aiGuideTitle'))+'</h2><p>'+esc(t('aiGuide'))+'</p></section>';
+ return h;}
+function emergencyView(){
+ const e=elder();if(!e)return emptyView();
+ const contacts=state.contacts.filter(c=>c.elderId===e.id);
+ let h='<section class="card"><h2>'+esc(t('emergencyCard'))+' — '+esc(e.name)+'</h2>'
+  +'<a class="call emg" href="tel:999"><span>'+esc(t('emergencyCall'))+'</span><span class="num">999</span></a>'
+  +contacts.map(c=>'<a class="call" href="tel:'+esc(c.phone.replace(/[^0-9+]/g,''))+'"><span>'+esc(c.name)+'（'+esc(c.relation)+'）</span><span class="num">'+esc(c.phone)+'</span></a>').join('')
+  +(e.allergy?'<p class="warn big">'+esc(t('allergy'))+'：'+esc(e.allergy)+'</p>':'')
+  +(e.conditions?'<p class="big">'+esc(t('conditions'))+'：'+esc(e.conditions)+'</p>':'')
+  +(e.clinic?'<p class="big">'+esc(t('clinic'))+'：'+esc(e.clinic)+'</p>':'')
+  +'<p class="muted">'+esc(t('printPrivacy'))+'</p>'
+  +'<div class="row"><button type="button" class="primary" id="printA4Btn">'+esc(t('printA4'))+'</button>'
+  +'<button type="button" id="printWalletBtn">'+esc(t('printWallet'))+'</button></div></section>';
+ if(state.mode==='advanced'){
+  const c=editing.contact?state.contacts.find(x=>x.id===editing.contact):null;
+  h+='<section class="card"><h2>'+esc(t('contacts'))+'</h2>'
+   +contacts.map(x=>'<div class="med"><div class="info"><div class="name">'+esc(x.name)+'（'+esc(x.relation)+'）</div><div>'+esc(x.phone)+'</div></div>'
+     +'<div class="row"><button type="button" data-editcontact="'+esc(x.id)+'">'+esc(t('edit'))+'</button>'
+     +'<button type="button" class="danger" data-delcontact="'+esc(x.id)+'">'+esc(t('del'))+'</button></div></div>').join('')
+   +'<h3>'+esc(t('addContact'))+'</h3><form class="grid" id="contactForm">'
+   +field('contactName',t('name'),c?c.name:'','text',true)+field('contactPhone',t('phone'),c?c.phone:'','tel',true)
+   +field('contactRelation',t('relation'),c?c.relation:'')
+   +'<div class="row"><button type="submit" class="primary">'+esc(t('save'))+'</button></div></form></section>';}
+ return h;}
+function settingsView(){
+ const e=elder();
+ const ed=editing.elder?state.elders.find(x=>x.id===editing.elder):null;
+ let h='<section class="card"><h2>'+esc(t('elders'))+'</h2>'
+  +state.elders.map(x=>'<div class="med"><div class="info"><div class="name">'+esc(x.name)+'</div><div class="muted">'+esc(x.district||'')+(x.clinic?' · '+esc(x.clinic):'')+'</div></div>'
+    +'<div class="row"><button type="button" data-edelder="'+esc(x.id)+'">'+esc(t('edit'))+'</button>'
+    +'<button type="button" class="danger" data-delelder="'+esc(x.id)+'">'+esc(t('del'))+'</button></div></div>').join('')
+  +'<form class="grid" id="elderForm">'
+  +field('elderName',t('elderName'),ed?ed.name:'','text',true)
+  +'<div><label for="elderDistrict">'+esc(t('district'))+'</label><select id="elderDistrict"><option value="">—</option>'
+  +DISTRICTS.map(d=>'<option value="'+esc(d)+'"'+(ed&&ed.district===d?' selected':'')+'>'+esc(d)+'</option>').join('')+'</select></div>'
+  +field('elderAllergy',t('allergy'),ed?ed.allergy:'')
+  +field('elderConditions',t('conditions'),ed?ed.conditions:'')
+  +field('elderClinic',t('clinic'),ed?ed.clinic:'')
+  +field('elderNote',t('note'),ed?ed.note:'')
+  +'<div class="row"><button type="submit" class="primary">'+esc(t('save'))+'</button></div></form></section>';
+ h+='<section class="card"><h2>'+esc(t('backup'))+'</h2><p class="muted">'+esc(t('privacy'))+'</p>'
+  +'<div class="row"><button type="button" id="exportBtn">'+esc(t('exportJson'))+'</button>'
+  +'<button type="button" id="icsBtn2">'+esc(t('exportIcs'))+'</button></div>'
+  +'<h3>'+esc(t('importJson'))+'</h3><input type="file" id="importFile" accept=".json,application/json">'
+  +'<h3>'+esc(t('importElderCard'))+'</h3><input type="file" id="importElderFile" accept=".json,application/json">'
+  +'<p id="importMsg" role="status"></p>'
+  +'<div class="row" style="margin-top:18px">'
+  +(state.demo?'<button type="button" id="clearDemoBtn">'+esc(t('clearDemo'))+'</button>':'<button type="button" id="demoBtn2">'+esc(t('demo'))+'</button>')
+  +'<button type="button" class="danger" id="clearAllBtn">'+esc(t('clearAll'))+'</button></div></section>'
+  +'<section class="card"><h2>'+esc(t('aiGuideTitle'))+'</h2><p>'+esc(t('aiGuide'))+'</p></section>';
+ return h;}
+function render(){
+ renderChrome();
+ const view=$('#view');
+ view.innerHTML=state.tab==='today'?todayView():state.tab==='medsStock'?medsView():
+  state.tab==='appointments'?appointmentsView():state.tab==='resources'?resourcesView():
+  state.tab==='emergency'?emergencyView():settingsView();
+ bind();}
+function val(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function bind(){
+ const e=elder();
+ const demoBtn=$('#demoBtn')||$('#demoBtn2');
+ if(demoBtn)demoBtn.onclick=()=>{const lang=state.lang;state=demoState();state.lang=lang;state.mode='advanced';save();render();};
+ document.querySelectorAll('[data-taken]').forEach(b=>b.onclick=()=>{
+  const med=state.meds.find(m=>m.id===b.dataset.taken);if(!med)return;
+  const tk=dateKey(new Date());state.taken[tk]=state.taken[tk]||{};
+  const nowTaken=!state.taken[tk][med.id];
+  if(nowTaken)state.taken[tk][med.id]=true;else delete state.taken[tk][med.id];
+  applyTaken(state,med,tk,nowTaken);save();render();});
+ const readBtn=$('#readBtn');
+ if(readBtn)readBtn.onclick=()=>{
+  if(!('speechSynthesis' in window)||!e)return;
+  const meds=medsForDate(state,e.id,new Date());
+  const appt=nextAppointment(state,e.id,new Date());
+  let text=e.name+'。'+t('todayMeds')+'：'+meds.map(m=>m.time+' '+m.name+' '+m.dose+' '+mealTxt(m.meal)).join('；')+'。';
+  if(appt)text+=t('nextAppt')+'：'+appt.date+' '+appt.time+' '+appt.hospital+'。';
+  const u=new SpeechSynthesisUtterance(text);u.lang=state.lang==='en'?'en-US':state.lang==='zh-CN'?'zh-CN':'zh-HK';u.rate=0.9;
+  speechSynthesis.cancel();speechSynthesis.speak(u);};
+ const medForm=$('#medForm');
+ if(medForm)medForm.onsubmit=ev=>{ev.preventDefault();if(!e)return;
+  const days=[...document.querySelectorAll('.medDay')].filter(c=>c.checked).map(c=>+c.value);
+  const data=sanitizeMed({id:editing.med||uid(),elderId:e.id,name:val('medName'),dose:val('medDose'),time:val('medTime'),
+   meal:val('medMeal'),qtyPerDose:val('medQty'),stock:val('medStock')==='' ? null:Number(val('medStock')),
+   stockUnit:val('medUnit'),lowDays:val('medLow'),expiry:val('medExpiry'),pharmacy:val('medPharmacy'),note:val('medNote'),
+   days:days.length?days:[0,1,2,3,4,5,6],active:true});
+  if(editing.med)state.meds=state.meds.map(m=>m.id===editing.med?data:m);else state.meds.push(data);
+  editing.med=null;save();render();};
+ const cancelMed=$('#cancelMed');if(cancelMed)cancelMed.onclick=()=>{editing.med=null;render();};
+ document.querySelectorAll('[data-editmed]').forEach(b=>b.onclick=()=>{editing.med=b.dataset.editmed;render();window.scrollTo(0,document.body.scrollHeight);});
+ document.querySelectorAll('[data-delmed]').forEach(b=>b.onclick=()=>{state.meds=state.meds.filter(m=>m.id!==b.dataset.delmed);save();render();});
+ document.querySelectorAll('[data-restock]').forEach(b=>b.onclick=()=>{
+  const med=state.meds.find(m=>m.id===b.dataset.restock);if(!med)return;
+  const qty=prompt(t('restock')+' — '+med.name,'30');if(qty===null)return;
+  const n=Number(qty);if(!(n>0))return;
+  med.stock=(med.stock===null?0:Number(med.stock))+n;
+  state.stockLog.unshift({id:uid(),medId:med.id,elderId:med.elderId,date:dateKey(new Date()),delta:n,reason:'restock',stockAfter:med.stock});
+  save();render();});
+ const printRefill=$('#printRefillBtn');
+ if(printRefill)printRefill.onclick=()=>{if(!e)return;
+  const list=refillList(state,e.id,new Date());
+  printHtml('<h1>'+esc(t('refillList'))+'</h1><p class="pbig">'+esc(e.name)+' · '+esc(dateKey(new Date()))+'</p><ul>'
+   +list.map(x=>'<li>'+esc(x.med.name)+' '+esc(x.med.dose)+' — '+stockLine(x.med)+(x.med.pharmacy?' · '+esc(x.med.pharmacy):'')+'</li>').join('')
+   +'</ul><p class="pbig">'+esc(t('estimateNote'))+'</p>');};
+ const apptForm=$('#apptForm');
+ if(apptForm)apptForm.onsubmit=ev=>{ev.preventDefault();if(!e)return;
+  const old=editing.appt?state.appointments.find(x=>x.id===editing.appt):null;
+  const data=sanitizeAppt({id:editing.appt||uid(),elderId:e.id,date:val('apptDate'),time:val('apptTime'),
+   hospital:val('apptHospital'),dept:val('apptDept'),doctor:val('apptDoctor'),transport:val('apptTransport'),
+   items:val('apptItems'),note:val('apptNote'),postNote:old?old.postNote:'',followUp:old?old.followUp:'',
+   checklist:old?old.checklist:null},state.lang);
+  if(editing.appt)state.appointments=state.appointments.map(x=>x.id===editing.appt?data:x);else state.appointments.push(data);
+  editing.appt=null;save();render();};
+ const cancelAppt=$('#cancelAppt');if(cancelAppt)cancelAppt.onclick=()=>{editing.appt=null;render();};
+ document.querySelectorAll('[data-editappt]').forEach(b=>b.onclick=()=>{editing.appt=b.dataset.editappt;render();window.scrollTo(0,document.body.scrollHeight);});
+ document.querySelectorAll('[data-delappt]').forEach(b=>b.onclick=()=>{state.appointments=state.appointments.filter(x=>x.id!==b.dataset.delappt);save();render();});
+ document.querySelectorAll('[data-check]').forEach(c=>c.onchange=()=>{
+  const [aid,stage,iid]=c.dataset.check.split('|');
+  const appt=state.appointments.find(x=>x.id===aid);if(!appt)return;
+  const item=(appt.checklist[stage]||[]).find(i=>i.id===iid);if(item)item.done=c.checked;save();render();});
+ document.querySelectorAll('[data-additem]').forEach(b=>b.onclick=()=>{
+  const [aid,stage]=b.dataset.additem.split('|');
+  const input=document.getElementById('new-'+aid+'-'+stage);const text=input?input.value.trim():'';
+  if(!text)return;const appt=state.appointments.find(x=>x.id===aid);if(!appt)return;
+  appt.checklist[stage].push({id:uid(),text,done:false});save();render();});
+ document.querySelectorAll('[data-delitem]').forEach(b=>b.onclick=()=>{
+  const [aid,stage,iid]=b.dataset.delitem.split('|');
+  const appt=state.appointments.find(x=>x.id===aid);if(!appt)return;
+  appt.checklist[stage]=appt.checklist[stage].filter(i=>i.id!==iid);save();render();});
+ document.querySelectorAll('[data-saveapptnote]').forEach(b=>b.onclick=()=>{
+  const appt=state.appointments.find(x=>x.id===b.dataset.saveapptnote);if(!appt)return;
+  appt.postNote=val('post-'+appt.id);appt.followUp=val('follow-'+appt.id);save();render();});
+ document.querySelectorAll('[data-printappt]').forEach(b=>b.onclick=()=>{
+  const appt=state.appointments.find(x=>x.id===b.dataset.printappt);if(!appt||!e)return;
+  let html='<h1>'+esc(t('printChecklist'))+'</h1><p class="pbig">'+esc(e.name)+' · '+esc(appt.date)+' '+esc(appt.time)+'<br>'
+   +esc(appt.hospital)+' '+esc(appt.dept)+' '+esc(appt.doctor)+'</p>';
+  ['before','during','after'].forEach(stage=>{
+   html+='<h2 style="font-size:22pt">'+esc(t(stage))+'</h2><ul>'
+    +(appt.checklist[stage]||[]).map(i=>'<li>'+(i.done?'☑':'☐')+' '+esc(i.text)+'</li>').join('')+'</ul>';});
+  if(appt.postNote)html+='<p class="pbig">'+esc(t('postNote'))+'：'+esc(appt.postNote)+'</p>';
+  printHtml(html);});
+ const ics=()=>{if(e)download('caremate-'+dateKey(new Date())+'.ics',buildICS(state,e.id),'text/calendar;charset=utf-8');};
+ const icsBtn=$('#icsBtn');if(icsBtn)icsBtn.onclick=ics;
+ const icsBtn2=$('#icsBtn2');if(icsBtn2)icsBtn2.onclick=ics;
+ const resSearch=$('#resSearch');
+ if(resSearch)resSearch.oninput=()=>{resQuery=resSearch.value;const pos=resSearch.selectionStart;render();
+  const el=$('#resSearch');if(el){el.focus();el.setSelectionRange(pos,pos);}};
+ const resCatEl=$('#resCat');if(resCatEl)resCatEl.onchange=()=>{resCat=resCatEl.value;render();};
+ const resForm=$('#resForm');
+ if(resForm)resForm.onsubmit=ev=>{ev.preventDefault();
+  const data={id:editing.resource||uid(),name:val('resName'),phone:val('resPhone'),address:val('resAddress'),cat:val('resCatInput'),note:val('resNote')};
+  if(editing.resource)state.resources=state.resources.map(r=>r.id===editing.resource?data:r);else state.resources.push(data);
+  editing.resource=null;save();render();};
+ document.querySelectorAll('[data-editres]').forEach(b=>b.onclick=()=>{editing.resource=b.dataset.editres;render();});
+ document.querySelectorAll('[data-delres]').forEach(b=>b.onclick=()=>{state.resources=state.resources.filter(r=>r.id!==b.dataset.delres);save();render();});
+ const contactForm=$('#contactForm');
+ if(contactForm)contactForm.onsubmit=ev=>{ev.preventDefault();if(!e)return;
+  const data={id:editing.contact||uid(),elderId:e.id,name:val('contactName'),phone:val('contactPhone'),relation:val('contactRelation')};
+  if(editing.contact)state.contacts=state.contacts.map(c=>c.id===editing.contact?data:c);else state.contacts.push(data);
+  editing.contact=null;save();render();};
+ document.querySelectorAll('[data-editcontact]').forEach(b=>b.onclick=()=>{editing.contact=b.dataset.editcontact;render();});
+ document.querySelectorAll('[data-delcontact]').forEach(b=>b.onclick=()=>{state.contacts=state.contacts.filter(c=>c.id!==b.dataset.delcontact);save();render();});
+ const printCard=wallet=>{
+  if(!e)return;const contacts=state.contacts.filter(c=>c.elderId===e.id);
+  const inner='<h1>'+esc(t('emergencyCard'))+'</h1><p class="pbig"><strong>'+esc(e.name)+'</strong></p>'
+   +'<p class="pbig">'+esc(t('emergencyCall'))+'</p>'
+   +contacts.map(c=>'<p class="pbig">'+esc(c.name)+'（'+esc(c.relation)+'）：'+esc(c.phone)+'</p>').join('')
+   +(e.allergy?'<p class="pbig">'+esc(t('allergy'))+'：'+esc(e.allergy)+'</p>':'')
+   +(e.conditions?'<p class="pbig">'+esc(t('conditions'))+'：'+esc(e.conditions)+'</p>':'')
+   +(e.clinic?'<p class="pbig">'+esc(t('clinic'))+'：'+esc(e.clinic)+'</p>':'');
+  printHtml(wallet?'<div class="wallet">'+inner+'</div>':inner);};
+ const pa=$('#printA4Btn');if(pa)pa.onclick=()=>printCard(false);
+ const pw=$('#printWalletBtn');if(pw)pw.onclick=()=>printCard(true);
+ const elderForm=$('#elderForm');
+ if(elderForm)elderForm.onsubmit=ev=>{ev.preventDefault();
+  const data={id:editing.elder||uid(),name:val('elderName'),district:val('elderDistrict'),allergy:val('elderAllergy'),
+   conditions:val('elderConditions'),clinic:val('elderClinic'),note:val('elderNote')};
+  if(editing.elder)state.elders=state.elders.map(x=>x.id===editing.elder?data:x);
+  else{state.elders.push(data);state.currentElderId=data.id;}
+  editing.elder=null;save();render();};
+ document.querySelectorAll('[data-edelder]').forEach(b=>b.onclick=()=>{editing.elder=b.dataset.edelder;render();});
+ document.querySelectorAll('[data-delelder]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.delelder;
+  state.elders=state.elders.filter(x=>x.id!==id);
+  state.meds=state.meds.filter(x=>x.elderId!==id);
+  state.appointments=state.appointments.filter(x=>x.elderId!==id);
+  state.contacts=state.contacts.filter(x=>x.elderId!==id);
+  if(state.currentElderId===id)state.currentElderId=state.elders[0]?state.elders[0].id:null;
+  save();render();});
+ const exportBtn=$('#exportBtn');
+ if(exportBtn)exportBtn.onclick=()=>download('caremate-backup-'+dateKey(new Date())+'.json',JSON.stringify(exportData(state),null,2),'application/json');
+ const handleImport=(input,fn)=>{
+  if(!input)return;
+  input.onchange=()=>{const f=input.files[0];if(!f)return;
+   f.text().then(txt=>{try{const imported=fn(JSON.parse(txt));
+     imported.lang=state.lang;imported.mode='advanced';state=imported;save();render();}
+    catch(err){const msg=$('#importMsg');if(msg)msg.textContent='✗ '+err.message;}});};};
+ handleImport($('#importFile'),validateImport);
+ handleImport($('#importElderFile'),importElderMedCard);
+ const clearDemo=$('#clearDemoBtn');
+ if(clearDemo)clearDemo.onclick=()=>{const lang=state.lang;state=defaultState();state.lang=lang;state.mode='advanced';save();render();};
+ const clearAll=$('#clearAllBtn');
+ if(clearAll)clearAll.onclick=()=>{if(confirm(t('confirmClear'))){
+  const lang=state.lang;state=defaultState();state.lang=lang;state.mode='advanced';save();render();}};
+}
+$('#modeBtn').onclick=()=>{state.mode=state.mode==='simple'?'advanced':'simple';save();render();};
+$('#contrastBtn').onclick=()=>{state.contrast=!state.contrast;save();render();};
+$('#motionBtn').onclick=()=>{state.reduceMotion=!state.reduceMotion;save();render();};
+$('#elderSel').onchange=ev=>{state.currentElderId=ev.target.value;save();render();};
+render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+ navigator.serviceWorker.register('sw.js').catch(()=>{});}
+window.__CM__={getState:()=>state,stockInfo,refillList,buildICS,validateImport,importElderMedCard};
+if(params.get('print')==='emergency'&&elder()){
+ const e=elder();const contacts=state.contacts.filter(c=>c.elderId===e.id);
+ $('#printArea').innerHTML='<h1>'+esc(t('emergencyCard'))+'</h1><p class="pbig"><strong>'+esc(e.name)+'</strong></p>'
+  +'<p class="pbig">'+esc(t('emergencyCall'))+'</p>'
+  +contacts.map(c=>'<p class="pbig">'+esc(c.name)+'（'+esc(c.relation)+'）：'+esc(c.phone)+'</p>').join('')
+  +(e.allergy?'<p class="pbig">'+esc(t('allergy'))+'：'+esc(e.allergy)+'</p>':'')
+  +(e.clinic?'<p class="pbig">'+esc(t('clinic'))+'：'+esc(e.clinic)+'</p>':'');}
+if(params.get('autotest')==='1'){
+ const results=[];const ok=(c,n)=>results.push((c?'PASS ':'FAIL ')+n);
+ try{
+  ok(document.querySelectorAll('.med').length>=1,'today meds rendered');
+  const btn=document.querySelector('[data-taken]');
+  const medId=btn?btn.dataset.taken:null;
+  const before=medId?state.meds.find(m=>m.id===medId).stock:null;
+  if(btn)btn.click();
+  const after=medId?state.meds.find(m=>m.id===medId).stock:null;
+  ok(before===null||after===before-1,'taken deducts stock');
+  const btn2=document.querySelector('[data-taken]');
+  if(btn2)btn2.click();
+  ok(medId?state.meds.find(m=>m.id===medId).stock===before:true,'undo restores stock');
+  state.mode='advanced';state.tab='medsStock';render();
+  ok(!!document.querySelector('#medForm'),'advanced med form');
+  state.tab='appointments';render();
+  ok(document.querySelectorAll('[data-check]').length>=10,'checklist rendered');
+  state.tab='resources';render();
+  ok(document.body.innerText.includes('182183'),'official hotline shown');
+  state.tab='emergency';render();
+  ok(!!document.querySelector('#printA4Btn'),'emergency print buttons');
+  state.lang='en';state.tab='today';render();
+  ok(document.body.innerText.includes('Medicine today'),'english switch');
+  state.lang='zh-CN';render();
+  ok(document.body.innerText.includes('今日服药'),'simplified switch');
+  state.lang='zh-HK';state.mode='simple';render();
+  ok(document.documentElement.scrollWidth<=document.documentElement.clientWidth+1,'no horizontal overflow');
+ }catch(err){results.push('FAIL exception '+err.message);}
+ const div=document.createElement('div');div.id='autotestResults';
+ div.textContent='AUTOTEST '+results.filter(r=>r.startsWith('PASS')).length+'/'+results.length+' :: '+results.join(' | ');
+ document.body.appendChild(div);
+}
+})();
+</script>
+</body>
+</html>

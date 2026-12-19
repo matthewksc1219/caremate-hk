@@ -1,0 +1,13 @@
+{
+  "name": "護老伴 CareMate HK — 長者照顧者平台",
+  "short_name": "護老伴",
+  "lang": "zh-Hant-HK",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#fdf6e9",
+  "theme_color": "#0b5d54",
+  "icons": [
+    {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

@@ -1,0 +1,5 @@
+screenshots/
+*.zip
+*.sha256
+*.manifest.json
+__pycache__/
