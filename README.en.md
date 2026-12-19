@@ -20,3 +20,7 @@ API keys — health data is never uploaded; never any ads.
 Tests: `node tests/run-tests.js`, `python3 tests/browser_test.py`,
 `python3 scripts/automate.py`.
 Status: private pilot, not publicly deployed, no payments. Name/trademark unchecked.
+
+## License
+
+MIT License — open source, free for anyone to use. See [LICENSE](LICENSE).

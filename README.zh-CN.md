@@ -14,3 +14,7 @@
 
 测试：`node tests/run-tests.js`、`python3 tests/browser_test.py`、`python3 scripts/automate.py`。
 状态：私人试点版，未公开部署、未收款。名称/商标未查核。
+
+## 授权
+
+MIT License 开源，免费、任何人都可以用。见 [LICENSE](LICENSE)。
