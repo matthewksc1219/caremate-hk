@@ -1,0 +1,20 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Unit tests
+        run: node tests/run-tests.js
+      - name: Privacy / secret scan
+        run: |
+          ! grep -RInE "(api[_-]?key|secret|password|token)[[:space:]]*[:=][[:space:]]*['\"][A-Za-z0-9_\-]{12,}" --include='*.html' --include='*.js' --include='*.md' --exclude-dir=tests --exclude-dir=.github . || exit 1
+          ! grep -RInE "googletagmanager|google-analytics|adsbygoogle|doubleclick" --include='*.html' . || exit 1
+          echo "scan clean"
