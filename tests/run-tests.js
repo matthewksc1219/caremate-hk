@@ -155,5 +155,21 @@ for (const size of [512, 192, 180, 64, 32]) {
   ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'icon-' + size + '.png')), 'icon-' + size + '.png exists');
 }
 
+
+console.log('== restore point + taken sanitise + allergy round-trip ==');
+const elderWithAllergy=Object.assign({},elderCardBackup,{elders:[{id:'e-old',name:'婆婆',note:'',allergy:'青霉素',conditions:'血壓',clinic:'醫院',district:'沙田區'}],
+ taken:{'2026-12-19':{'m-old':true,'x':false},'bad':{'m-old':true}}});
+const imp2=A.importElderMedCard(elderWithAllergy);
+eq(imp2.elders[0].allergy,'青霉素','ElderCard allergy preserved into CareMate');
+eq(imp2.elders[0].district,'沙田區','ElderCard district preserved');
+eq(imp2.taken,{'2026-12-19':{'m-old':true}},'taken sanitised on ElderCard import');
+const rp=A.makeRestorePoint(imp2,new Date(2026,11,22,20,30));
+eq(A.restorePointState(rp).elders[0].allergy,'青霉素','restore point restores elder data');
+let threw2=false;try{A.restorePointState(null);}catch(e){threw2=true;}
+ok(threw2,'bad restore point rejected');
+for(const l of langs)ok(A.I18N[l].importConfirm&&A.I18N[l].undoImport&&A.I18N[l].importTooBig,l+' import/restore i18n present');
+ok(html.includes('update-check:start'),'update-check banner present (same-origin only)');
+ok(!/raw\.githubusercontent/.test(html),'update-check has no remote URL (sensitive app)');
+
 console.log('\n' + pass + '/' + (pass + fail) + ' tests passed');
 process.exit(fail ? 1 : 0);

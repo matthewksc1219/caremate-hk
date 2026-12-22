@@ -1,0 +1,10 @@
+{
+  "version": "1.1.0",
+  "released": "2026-12-22",
+  "url": "https://github.com/matthewksc1219/caremate-hk",
+  "notes": {
+    "zh-Hant": "匯入前自動留還原點、撳錯可還原；安心藥卡過敏等資料雙向保留；加入新版本提示（只查同源）。",
+    "zh-Hans": "导入前自动留还原点、按错可还原；安心药卡过敏等资料双向保留；加入新版本提示（只查同源）。",
+    "en": "Restore point before importing so mistakes can be undone; allergy data kept both ways with Elder Med Card; gentle update check (same-origin only)."
+  }
+}

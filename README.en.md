@@ -1,4 +1,4 @@
-# CareMate HK — Elderly Caregiver Platform v1.0.0 (working name)
+# CareMate HK — Elderly Caregiver Platform v1.1.0 (working name)
 
 Medicine stock alerts, appointment escort checklists, community resources and an
 emergency contact card, companion to Elder Med Card. Pure front-end PWA: no account,
@@ -24,3 +24,5 @@ Status: private pilot, not publicly deployed, no payments. Name/trademark unchec
 ## License
 
 MIT License — open source, free for anyone to use. See [LICENSE](LICENSE).
+
+v1.1.0: a local restore point is saved before importing (mistakes can be undone), 5 MB import cap, trilingual import messages; allergy data kept both ways with Elder Med Card; update check queries same-origin version.json only.
