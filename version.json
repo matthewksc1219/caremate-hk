@@ -1,10 +1,10 @@
 {
-  "version": "1.1.0",
-  "released": "2026-12-22",
+  "version": "1.2.0",
+  "released": "2026-12-23",
   "url": "https://github.com/matthewksc1219/caremate-hk",
   "notes": {
-    "zh-Hant": "匯入前自動留還原點、撳錯可還原；安心藥卡過敏等資料雙向保留；加入新版本提示（只查同源）。",
-    "zh-Hans": "导入前自动留还原点、按错可还原；安心药卡过敏等资料双向保留；加入新版本提示（只查同源）。",
-    "en": "Restore point before importing so mistakes can be undone; allergy data kept both ways with Elder Med Card; gentle update check (same-origin only)."
+    "zh-Hant": "新增加密備份：密碼保護（AES-GCM），俾人攞到檔案都睇唔到；密碼唔儲存唔上傳，唔記得就開唔返。與安心藥卡加密備份互通。",
+    "zh-Hans": "新增加密备份：密码保护（AES-GCM），别人拿到文件也看不到；密码不储存不上传，忘记就打不开。与安心药卡加密备份互通。",
+    "en": "Adds password-encrypted backup (AES-GCM): unreadable if the file is taken. Password is never stored or uploaded and cannot be recovered. Works with Elder Med Card encrypted backups."
   }
 }

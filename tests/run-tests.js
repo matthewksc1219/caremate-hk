@@ -7,7 +7,8 @@ const vm = require('vm');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const m = html.match(/<script id="app">([\s\S]*?)<\/script>/);
 if (!m) { console.error('FAIL: app script not found'); process.exit(1); }
-const sandbox = { module: { exports: {} }, console };
+const sandbox = { module: { exports: {} }, console,
+  crypto: require('crypto').webcrypto, TextEncoder, TextDecoder, btoa, atob };
 vm.createContext(sandbox);
 vm.runInContext(m[1], sandbox);
 const A = sandbox.module.exports;
@@ -171,5 +172,23 @@ for(const l of langs)ok(A.I18N[l].importConfirm&&A.I18N[l].undoImport&&A.I18N[l]
 ok(html.includes('update-check:start'),'update-check banner present (same-origin only)');
 ok(!/raw\.githubusercontent/.test(html),'update-check has no remote URL (sensitive app)');
 
-console.log('\n' + pass + '/' + (pass + fail) + ' tests passed');
-process.exit(fail ? 1 : 0);
+console.log('== encrypted backup ==');
+(async()=>{
+  const plain=A.exportData(A.demoState());
+  const env=await A.encryptBackup(plain,'correct horse battery');
+  ok(A.isEncryptedBackup(env)&&env.cipher==='AES-GCM-256'&&env.iterations>=100000,'encrypted envelope params');
+  ok(!JSON.stringify(env).includes('示範藥'),'no plaintext medicine name in encrypted file');
+  const back=await A.decryptBackup(env,'correct horse battery');
+  eq(back.app,'CareMateHK','decrypt round-trip');
+  let bad=false;try{await A.decryptBackup(env,'wrong password here');}catch(e){bad=true;}
+  ok(bad,'wrong password rejected');
+  const tampered=JSON.parse(JSON.stringify(env));
+  tampered.data=(tampered.data[0]==='A'?'B':'A')+tampered.data.slice(1);
+  bad=false;try{await A.decryptBackup(tampered,'correct horse battery');}catch(e){bad=true;}
+  ok(bad,'tampered file rejected');
+  bad=false;try{await A.encryptBackup(plain,'short');}catch(e){bad=true;}
+  ok(bad,'short password rejected');
+  for(const l of langs)ok(A.I18N[l].encExport&&A.I18N[l].encHint&&A.I18N[l].encWrong,l+' encrypted-backup i18n present');
+  console.log('\n' + pass + '/' + (pass + fail) + ' tests passed');
+  process.exit(fail ? 1 : 0);
+})();

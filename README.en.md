@@ -14,7 +14,7 @@ undo, refill list printing; three-stage escort checklists (before/during/after),
 post-visit notes, ICS export; verified official resources (999, Caregiver Support
 Hotline 182183, SWD 2343 2255, 1823; checked 2026-12-19); emergency card A4/wallet
 printing; simple/advanced modes, Traditional/Simplified/English, three font sizes,
-high contrast, reduced motion; Elder Med Card backup import; no external AI and no
+high contrast, reduced motion; Elder Med Card backup import; password-encrypted backup (AES-GCM-256 + PBKDF2, shared with Elder Med Card; password never stored or uploaded and cannot be recovered); no external AI and no
 API keys — health data is never uploaded; never any ads.
 
 Tests: `node tests/run-tests.js`, `python3 tests/browser_test.py`,
